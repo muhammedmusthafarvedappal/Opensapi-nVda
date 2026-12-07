@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Paths and helpers of the OpenSAPI4 add-on.
+"""Helpers of the OpenSAPI4 add-on.
 
-OpenSAPI4 (github.com/phyce/OpenSAPI4) is an open source engine for the SAPI 4 voices. Its program for
-64-bit Windows (opensapi4.exe) and the voice data are downloaded once; this add-on only talks to it."""
+OpenSAPI4 (https://github.com/phyce/OpenSAPI4, release v0.2.0 for Windows x64) is part of this add-on, in the
+folder `engine`: the program opensapi4.exe and the voice data. Nothing has to be downloaded."""
 import json
 import os
 import subprocess
 
-_NAME = "opensapi4.exe"
+HERE = os.path.dirname(os.path.abspath(__file__))
+ENGINE = os.environ.get("OPENSAPI4_ENGINE_DIR") or os.path.join(HERE, "engine")      # (the variable is for testing)
 
 
 def data_dir():
@@ -20,27 +21,16 @@ def data_dir():
 
 
 DATA = data_dir()
-PROGRAM = os.path.join(DATA, "program")
 VOICE_CACHE = os.path.join(DATA, "voices.json")
 
 
 def find_exe():
-    """Full path of opensapi4.exe inside the downloaded files, or None."""
-    for root, _dirs, files in os.walk(PROGRAM):
-        for f in files:
-            if f.lower() == _NAME:
-                return os.path.join(root, f)
-    return None
-
-
-def voices_dir():
-    exe = find_exe()
-    return os.path.join(os.path.dirname(exe), "voices") if exe else None
+    exe = os.path.join(ENGINE, "opensapi4.exe")
+    return exe if os.path.isfile(exe) else None
 
 
 def installed():
-    exe = find_exe()
-    return bool(exe) and os.path.isdir(os.path.join(os.path.dirname(exe), "voices"))
+    return bool(find_exe()) and os.path.isdir(os.path.join(ENGINE, "voices"))
 
 
 def startup():
@@ -68,7 +58,7 @@ def list_voices(refresh=False):
         return []
     si, flags = startup()
     out = subprocess.run([exe, "voices", "-json"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         startupinfo=si, creationflags=flags, timeout=60, cwd=os.path.dirname(exe))
+                         startupinfo=si, creationflags=flags, timeout=120, cwd=os.path.dirname(exe))
     data = json.loads(out.stdout.decode("utf-8", errors="replace"))
     try:
         os.makedirs(DATA, exist_ok=True)

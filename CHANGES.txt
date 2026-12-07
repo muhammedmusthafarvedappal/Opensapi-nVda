@@ -1,3 +1,8 @@
-1.1.0: new controls inflection, roughness, breathiness (effects.py is new; opensapi4.py changed);
-manifest: author, source of the engine and Telegram link; readme updated.
-All other files are the same as in 1.0.0.
+1.2.0 (changes since 1.1.0):
+- the OpenSAPI4 v0.2.0 Windows x64 release (opensapi4.exe, sapi4out.exe, sapi4limits.exe, voices/) is now INSIDE the add-on,
+  in synthDrivers/_opensapi4/engine/ (copied unchanged from opensapi4-v0.2.0-windows-x64.zip). No download.
+- removed: globalPlugins/openSapi4Setup (the downloader) - not needed any more.
+- opensapi4.py: the parts of one announcement are sent as ONE text ("Desktop" + "list" = "Desktop list"); index marks no longer
+  cut the text and are reported after the whole text is queued.
+- _opensapi4/common.py: looks for the program in the add-on (engine folder) and caches the voice list in the settings folder.
+- manifest.ini, readme.html: text.

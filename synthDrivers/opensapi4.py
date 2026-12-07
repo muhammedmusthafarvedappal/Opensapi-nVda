@@ -92,7 +92,7 @@ class SynthDriver(SynthDriver):
     def __init__(self):
         super().__init__()
         if not common.installed():
-            msg = ("OpenSAPI4 has not been downloaded yet. Open the NVDA menu, Tools, OpenSAPI4, and press Download.")
+            msg = "The OpenSAPI4 program is missing from the add-on. Please install the add-on again."
             log.error(msg)
             raise RuntimeError(msg)
         self._voices = OrderedDict()
@@ -179,19 +179,27 @@ class SynthDriver(SynthDriver):
         P = {"voice": self._voice, "rate": self._rate, "pitch": self._pitch, "volume": self._volume,
              "infl": self._inflection, "rough": self._roughness, "breath": self._breathiness}
         buf = []
+        marks = []
 
         def flush():
             text = "".join(buf).strip()
             del buf[:]
             if text:
                 self._q.put((gen, "text", text, P))
+            # the sound is queued after the whole text: NVDA may send the next part at once
+            for index in marks:
+                self._q.put((gen, "index", index, P))
+            del marks[:]
 
         for item in speechSequence:
             if isinstance(item, str):
+                # the parts of one announcement are spoken as one text ("Desktop" and "list" -> "Desktop list")
+                if buf and buf[-1] and item and not buf[-1][-1].isspace() and not item[0].isspace() \
+                        and buf[-1][-1].isalnum() and item[0].isalnum():
+                    buf.append(" ")
                 buf.append(item)
             elif isinstance(item, IndexCommand):
-                flush()
-                self._q.put((gen, "index", item.index, P))
+                marks.append(item.index)                    # does not cut the text
             elif isinstance(item, BreakCommand):
                 flush()
                 self._q.put((gen, "break", item.time, P))

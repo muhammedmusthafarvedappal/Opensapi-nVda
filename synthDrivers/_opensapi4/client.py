@@ -15,7 +15,7 @@ class Stream(object):
     def __init__(self):
         exe = common.find_exe()
         if not exe:
-            raise StreamError("OpenSAPI4 has not been downloaded yet")
+            raise StreamError("the OpenSAPI4 program is missing from the add-on")
         si, flags = common.startup()
         self._exe = exe
         self._proc = subprocess.Popen([exe, "stream", "-raw"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,

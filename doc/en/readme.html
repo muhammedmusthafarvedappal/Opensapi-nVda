@@ -3,18 +3,14 @@
 <body>
 <h1>OpenSAPI4 for NVDA</h1>
 <p>The old SAPI 4 voices (Microsoft Sam, Mike, Mary and their variants, and the ten L&amp;H TruVoice voices) running in 64-bit NVDA. The voices are made by <a href="https://github.com/phyce/OpenSAPI4">OpenSAPI4</a>, an open source program that gives the same sound as the original engines. Nothing old or 32-bit has to be installed.</p>
-<h2>First use</h2>
-<ol>
-<li>Open the NVDA menu, Tools, <strong>OpenSAPI4</strong>.</li>
-<li>Press <strong>Download</strong>. The program for 64-bit Windows and the voice data are fetched from the project's GitHub releases (a progress window shows the percent). If that does not work, download the Windows x64 zip from github.com/phyce/OpenSAPI4/releases in a browser and press <strong>Use a zip file I downloaded</strong>.</li>
-<li>Open NVDA settings, Speech, choose <strong>OpenSAPI4 (SAPI 4 voices)</strong> as the synthesizer and a voice.</li>
-</ol>
+<h2>Use</h2>
+<p>Install the add-on, open NVDA settings, Speech, choose <strong>OpenSAPI4 (SAPI 4 voices)</strong> as the synthesizer and a voice. Nothing has to be downloaded: the program (opensapi4.exe) and the voice data are inside the add-on. The first start takes a moment because the list of voices is made once.</p>
 <h2>Settings</h2>
 <p>Voice, rate, pitch, volume, <strong>inflection</strong> (how much the pitch moves up and down; 0 = the voice's own), <strong>roughness</strong> (a rough, growling flutter) and <strong>breathiness</strong> (air in the voice). Roughness and breathiness are added to the sound by this add-on; inflection uses the pitch tags of SAPI 4 and is the least tested control. Rate and pitch use each voice's own range, with the middle of the slider being the voice's normal value. Backslashes in the text are read as text, not as SAPI 4 tags.</p>
 <h2>Removing</h2>
-<p>The button <strong>Delete the downloaded files</strong>, or removing the add-on in NVDA, deletes everything that was downloaded (folder OpenSAPI4 in the NVDA settings folder).</p>
+<p>Removing the add-on in NVDA deletes it with everything it made (the folder OpenSAPI4 in the NVDA settings folder).</p>
 <h2>Where the engine comes from</h2>
-<p>OpenSAPI4, an open source project: <a href="https://github.com/phyce/OpenSAPI4">https://github.com/phyce/OpenSAPI4</a> (written in Go). This add-on does not contain it; it downloads its Windows x64 release. Telegram channel: <a href="https://t.me/nvda11blindsexp11">https://t.me/nvda11blindsexp11</a>.</p>
+<p>OpenSAPI4, an open source project: <a href="https://github.com/phyce/OpenSAPI4">https://github.com/phyce/OpenSAPI4</a> (written in Go). Its Windows x64 release v0.2.0 (program and voice data) is included in this add-on, in the folder synthDrivers\\_opensapi4\\engine, with its own README. Telegram channel: <a href="https://t.me/nvda11blindsexp11">https://t.me/nvda11blindsexp11</a>.</p>
 <h2>Notes</h2>
-<p>This add-on only contains the connection to the program; it has no voice data of its own. It was written without being able to test it in NVDA, so please report problems with the NVDA log.</p>
+<p>It was written without being able to test it in NVDA, so please report problems with the NVDA log.</p>
 </body></html>

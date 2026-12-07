@@ -10,9 +10,11 @@
 <li>Open NVDA settings, Speech, choose <strong>OpenSAPI4 (SAPI 4 voices)</strong> as the synthesizer and a voice.</li>
 </ol>
 <h2>Settings</h2>
-<p>Voice, rate, pitch and volume. Rate and pitch use each voice's own range, with the middle of the slider being the voice's normal value. Backslashes in the text are read as text, not as SAPI 4 tags.</p>
+<p>Voice, rate, pitch, volume, <strong>inflection</strong> (how much the pitch moves up and down; 0 = the voice's own), <strong>roughness</strong> (a rough, growling flutter) and <strong>breathiness</strong> (air in the voice). Roughness and breathiness are added to the sound by this add-on; inflection uses the pitch tags of SAPI 4 and is the least tested control. Rate and pitch use each voice's own range, with the middle of the slider being the voice's normal value. Backslashes in the text are read as text, not as SAPI 4 tags.</p>
 <h2>Removing</h2>
 <p>The button <strong>Delete the downloaded files</strong>, or removing the add-on in NVDA, deletes everything that was downloaded (folder OpenSAPI4 in the NVDA settings folder).</p>
+<h2>Where the engine comes from</h2>
+<p>OpenSAPI4, an open source project: <a href="https://github.com/phyce/OpenSAPI4">https://github.com/phyce/OpenSAPI4</a> (written in Go). This add-on does not contain it; it downloads its Windows x64 release. Telegram channel: <a href="https://t.me/nvda11blindsexp11">https://t.me/nvda11blindsexp11</a>.</p>
 <h2>Notes</h2>
 <p>This add-on only contains the connection to the program; it has no voice data of its own. It was written without being able to test it in NVDA, so please report problems with the NVDA log.</p>
 </body></html>

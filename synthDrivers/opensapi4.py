@@ -14,8 +14,16 @@ from logHandler import log
 from speech.commands import BreakCommand, CharacterModeCommand, IndexCommand, LangChangeCommand
 from synthDriverHandler import SynthDriver, VoiceInfo, synthDoneSpeaking, synthIndexReached
 
-from ._opensapi4 import common
+from ._opensapi4 import common, effects
 from ._opensapi4.client import Stream, StreamError
+
+
+def _numeric(id_, label, default):
+    try:
+        return NumericDriverSetting(id_, label, availableInSettingsRing=True, defaultVal=default,
+                                    minVal=0, maxVal=100, minStep=1, normalStep=5, largeStep=10)
+    except TypeError:
+        return NumericDriverSetting(id_, label, True, default)
 
 
 class _Notifier(object):
@@ -70,6 +78,9 @@ class SynthDriver(SynthDriver):
         SynthDriver.RateSetting(),
         SynthDriver.PitchSetting(),
         SynthDriver.VolumeSetting(),
+        SynthDriver.InflectionSetting(),
+        _numeric("roughness", "Roughness", 0),
+        _numeric("breathiness", "Breathiness", 0),
     )
     supportedCommands = {IndexCommand, CharacterModeCommand, LangChangeCommand, BreakCommand}
     supportedNotifications = {synthIndexReached, synthDoneSpeaking}
@@ -96,6 +107,9 @@ class SynthDriver(SynthDriver):
         self._rate = 50
         self._pitch = 50
         self._volume = 100
+        self._inflection = 0
+        self._roughness = 0
+        self._breathiness = 0
         self._gen = 0
         self._playEnd = 0.0
         self._notifier = _Notifier()
@@ -135,6 +149,24 @@ class SynthDriver(SynthDriver):
     def _set_pitch(self, v):
         self._pitch = int(v)
 
+    def _get_inflection(self):
+        return self._inflection
+
+    def _set_inflection(self, v):
+        self._inflection = int(v)
+
+    def _get_roughness(self):
+        return self._roughness
+
+    def _set_roughness(self, v):
+        self._roughness = int(v)
+
+    def _get_breathiness(self):
+        return self._breathiness
+
+    def _set_breathiness(self, v):
+        self._breathiness = int(v)
+
     def _get_volume(self):
         return self._volume
 
@@ -144,7 +176,8 @@ class SynthDriver(SynthDriver):
     # ------------------------------------------------------------------ speaking
     def speak(self, speechSequence):
         gen = self._gen
-        P = {"voice": self._voice, "rate": self._rate, "pitch": self._pitch, "volume": self._volume}
+        P = {"voice": self._voice, "rate": self._rate, "pitch": self._pitch, "volume": self._volume,
+             "infl": self._inflection, "rough": self._roughness, "breath": self._breathiness}
         buf = []
 
         def flush():
@@ -293,10 +326,14 @@ class SynthDriver(SynthDriver):
         request = {"voice": P["voice"], "pitch": common.scale(P["pitch"], info["pitch"]),
                    "speed": common.scale(P["rate"], info["speed"]),
                    "volume": int(65535 * max(0, min(100, P["volume"])) / 100.0), "tagged": False}
+        colour = effects.ColourFilter(P["rough"], P["breath"])
         for sentence in self._sentences(text):
             if gen != self._gen:
                 return
+            sentence, tagged = effects.inflect(sentence, request["pitch"], P["infl"],
+                                               info["pitch"]["minimum"], info["pitch"]["maximum"])
             request["text"] = sentence
+            request["tagged"] = tagged
             try:
                 stream = self._getStream()
                 rate, bits = info.get("sampleRate", 22050), 16
@@ -304,7 +341,7 @@ class SynthDriver(SynthDriver):
                     if kind == "format":
                         rate, bits = int(payload.get("sampleRate", rate)), int(payload.get("bits", 16))
                     elif gen == self._gen:                        # a cancelled sentence is read and thrown away
-                        self._feed(rate, bits, payload)
+                        self._feed(rate, bits, colour.process(payload, bits))
             except StreamError as e:
                 log.error("OpenSAPI4: %s" % e)
                 if self._stream:

@@ -1,0 +1,3 @@
+1.1.0: new controls inflection, roughness, breathiness (effects.py is new; opensapi4.py changed);
+manifest: author, source of the engine and Telegram link; readme updated.
+All other files are the same as in 1.0.0.

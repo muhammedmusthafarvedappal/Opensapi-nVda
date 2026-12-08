@@ -61,10 +61,13 @@ def inflect(sentence, base_pitch, amount, lo, hi):
 
     The tags raise the pitch of the important (longer) words, let it fall slowly through the sentence and
     lift the end of a question."""
-    amount = max(0, min(100, amount)) / 100.0
-    text = sentence.replace("\\", " ")
+    # 50 is NVDA's normal value of the inflection slider: no tags at all (every word with a tag is read as a
+    # separate piece by the engine). Only values above 50 add movement.
+    amount = max(0, min(100, amount) - 50) / 50.0
+    text = sentence
     if amount <= 0:
         return text, False
+    text = text.replace("\\", " ")
     words = _WORD.findall(text)
     n = len(words)
     if n < 2:

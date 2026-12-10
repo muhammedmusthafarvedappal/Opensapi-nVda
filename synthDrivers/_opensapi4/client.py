@@ -20,7 +20,7 @@ class Stream(object):
         self._exe = exe
         self._proc = subprocess.Popen([exe, "stream", "-raw"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.DEVNULL, startupinfo=si, creationflags=flags,
-                                      cwd=os.path.dirname(exe), bufsize=0)
+                                      cwd=os.path.dirname(exe), bufsize=0, env=common.environment())
         self._next = 0
 
     def alive(self):

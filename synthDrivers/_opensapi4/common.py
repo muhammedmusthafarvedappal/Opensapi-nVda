@@ -5,6 +5,7 @@ OpenSAPI4 (https://github.com/phyce/OpenSAPI4, release v0.2.0 for Windows x64) i
 folder `engine`: the program opensapi4.exe and the voice data. Nothing has to be downloaded."""
 import json
 import os
+import struct
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,13 +25,31 @@ DATA = data_dir()
 VOICE_CACHE = os.path.join(DATA, "voices.json")
 
 
+def architecture():
+    """x64 for 64-bit NVDA, x86 for the 32-bit NVDA of 2019 and later."""
+    return "x64" if struct.calcsize("P") == 8 else "x86"
+
+
 def find_exe():
-    exe = os.path.join(ENGINE, "opensapi4.exe")
+    exe = os.path.join(ENGINE, architecture(), "opensapi4.exe")
+    if not os.path.isfile(exe):
+        exe = os.path.join(ENGINE, "opensapi4.exe")          # (an engine folder without the two program folders)
     return exe if os.path.isfile(exe) else None
 
 
+def voices_folder():
+    return os.path.join(ENGINE, "voices")
+
+
+def environment():
+    """The programs find the voice data (one copy, shared by the 32-bit and 64-bit program) through this."""
+    env = dict(os.environ)
+    env["OPENSAPI4_VOICES"] = voices_folder()
+    return env
+
+
 def installed():
-    return bool(find_exe()) and os.path.isdir(os.path.join(ENGINE, "voices"))
+    return bool(find_exe()) and os.path.isdir(voices_folder())
 
 
 def startup():
@@ -58,7 +77,7 @@ def list_voices(refresh=False):
         return []
     si, flags = startup()
     out = subprocess.run([exe, "voices", "-json"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         startupinfo=si, creationflags=flags, timeout=120, cwd=os.path.dirname(exe))
+                         startupinfo=si, creationflags=flags, timeout=120, cwd=os.path.dirname(exe), env=environment())
     data = json.loads(out.stdout.decode("utf-8", errors="replace"))
     try:
         os.makedirs(DATA, exist_ok=True)
